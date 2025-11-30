@@ -1,5 +1,11 @@
 
 spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: "/"
   application:
     name: mall-service
   security:
@@ -7,9 +13,12 @@ spring:
       resourceserver:
        jwt:
          issuer-uri: http://localhost:8001
+  profiles:
+    active: local, swagger
   config:
     #    Imports configuration data from a config server when available
-    import: "optional:configserver:"
+#    import: "optional:configserver:"
+    import: "configserver:http://localhost:6969"
     cloud:
       config:
         uri: ${CONFIG_SERVER_URL:http://localhost:6969}
@@ -38,4 +47,12 @@ spring:
 
 server:
   port: 8002
-
+queue:
+  notification-mall:
+    queue: notificationmall-queue
+    exchange: notificationmall-exchange
+    routing-key: notificationmall-routing-key
+  mall-shipments:
+    queue: mall-shipment-queue
+    exchange: mall-shipment-exchange
+    routing-key: mall-shipment-routing-key

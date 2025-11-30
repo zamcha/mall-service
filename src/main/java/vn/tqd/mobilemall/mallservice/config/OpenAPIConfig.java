@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Configuration;
 )
 @OpenAPIDefinition(
         security = @SecurityRequirement(name = "oauth2"),
-        servers = @Server(url = "${api-docs.server.mall-service}")
+        servers = @Server(url = "${api-docs.server}")
 )
 public class OpenAPIConfig {
 
