@@ -6,6 +6,8 @@ spring:
     username: guest
     password: guest
     virtual-host: "/"
+
+
   application:
     name: mall-service
   security:
@@ -53,6 +55,10 @@ queue:
     exchange: notificationmall-exchange
     routing-key: notificationmall-routing-key
   mall-shipments:
-    queue: mall-shipment-queue
+    queue:
+    - mall-shipment-queue
+    - order-status-update-queue
     exchange: mall-shipment-exchange
-    routing-key: mall-shipment-routing-key
+    routing-key:
+    - mall-shipment-routing-key
+    - shipment-status-update
