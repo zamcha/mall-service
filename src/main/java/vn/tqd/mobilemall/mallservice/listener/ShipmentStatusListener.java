@@ -18,30 +18,73 @@ public class ShipmentStatusListener {
 
     @RabbitListener(queues = "${queue.mall-shipments.queue[1]}")
     public void handleShipmentUpdate(ShipmentStatusEvent event) {
-        log.info("Nhận cập nhật từ Shipment: Order {} -> Status {}", event.getOrderId(), event.getNewStatus());
+        log.info("Nhận sự kiện từ Shipment Service: OrderID={} -> NewStatus={}", event.getOrderId(), event.getNewStatus());
 
-        // Tìm đơn hàng
+        // 1. Tìm đơn hàng
         Order order = orderRepository.findById(event.getOrderId()).orElse(null);
-        if (order == null) return;
+        if (order == null) {
+            log.warn("Không tìm thấy Order với ID: {}", event.getOrderId());
+            return;
+        }
 
-        // Logic ánh xạ trạng thái (Mapping)
+        OrderStatus currentStatus = order.getStatus();
+        boolean isUpdated = false;
+
+        // 2. Logic ánh xạ từ ShipmentStatus sang OrderStatus
+        // Lưu ý: event.getNewStatus() là String trùng tên với Enum ShipmentStatus
         switch (event.getNewStatus()) {
+
+            // --- GIAI ĐOẠN 1: BẮT ĐẦU GIAO HÀNG ---
+            case "READY_TO_PICK":
+                // Thường thì lúc này Order vẫn là PAID (Đã thanh toán/Chờ xử lý).
+                // Chưa cần cập nhật gì, hoặc có thể log lại.
+                break;
+
+            case "PICKED_UP":  // Shipper đã đến lấy hàng
+            case "DELIVERING": // Đang trên đường đi
+                // Chỉ chuyển sang SHIPPING nếu đơn đang ở trạng thái chờ (PENDING hoặc PAID)
+                // PENDING: Trường hợp COD (chưa thanh toán nhưng shop vẫn gửi)
+                // PAID: Trường hợp đã thanh toán VNPay
+                if (currentStatus == OrderStatus.PAID || currentStatus == OrderStatus.PENDING) {
+                    order.setStatus(OrderStatus.SHIPPING);
+                    isUpdated = true;
+                }
+                break;
+
+            // --- GIAI ĐOẠN 2: GIAO THÀNH CÔNG ---
             case "DELIVERED":
-                order.setStatus(OrderStatus.COMPLETED); // Đơn hàng thành công
-                // TODO: Cộng điểm tích lũy cho User ở đây
+                // Chỉ update nếu đơn chưa hoàn thành
+                if (currentStatus != OrderStatus.COMPLETED && currentStatus != OrderStatus.REFUNDED) {
+                    order.setStatus(OrderStatus.COMPLETED);
+                    isUpdated = true;
+
+                    log.info("Đơn hàng {} giao thành công. Kích hoạt cộng điểm thưởng...", order.getId());
+                    // TODO: Gọi Loyalty Service cộng điểm (nếu có)
+                }
                 break;
 
-            case "CANCELLED":
-            case "RETURNED":
-                order.setStatus(OrderStatus.CANCELLED);
-                // TODO: Hoàn tiền vào ví nếu đã thanh toán trước
+            // --- GIAI ĐOẠN 3: THẤT BẠI / HỦY ---
+            case "RETURNED":  // Khách không nhận, hoàn về shop
+            case "CANCELLED": // Vận đơn bị hủy (do mất hàng, vỡ hàng...)
+                // Chỉ update nếu đơn chưa bị hủy trước đó
+                if (currentStatus != OrderStatus.CANCELLED && currentStatus != OrderStatus.REFUNDED) {
+                    order.setStatus(OrderStatus.CANCELLED);
+                    isUpdated = true;
+
+                    log.warn("Đơn hàng {} bị Hủy/Hoàn trả từ phía vận chuyển.", order.getId());
+                    // TODO: Nếu đơn là PAID (đã trả tiền trước), cần bắn sự kiện để Hoàn tiền (Refund)
+                }
                 break;
 
-            case "DELIVERING":
-                // Có thể thêm trạng thái DELIVERING cho Order nếu muốn
+            default:
+                log.debug("Trạng thái Shipment '{}' không ảnh hưởng OrderStatus.", event.getNewStatus());
                 break;
         }
 
-        orderRepository.save(order);
+        // 3. Lưu vào DB nếu có thay đổi
+        if (isUpdated) {
+            orderRepository.save(order);
+            // TODO: Gửi thông báo (Notification) cho User: "Đơn hàng của bạn đang được giao..."
+        }
     }
 }

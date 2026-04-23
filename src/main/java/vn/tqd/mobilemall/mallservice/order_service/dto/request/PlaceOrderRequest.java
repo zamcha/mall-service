@@ -5,10 +5,12 @@ import lombok.Data;
 import vn.tqd.mobilemall.mallservice.order_service.entity.enums.PaymentMethod;
 
 
+import java.io.Serializable;
 import java.util.Map;
 
 @Data
-public class PlaceOrderRequest {
+public class PlaceOrderRequest implements Serializable {
+    private static final long serialVersionUID = 1L;
     @NotNull(message = "Phương thức thanh toán là bắt buộc")
     private PaymentMethod paymentMethod;
 

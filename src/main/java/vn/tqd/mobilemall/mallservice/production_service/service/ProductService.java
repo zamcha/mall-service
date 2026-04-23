@@ -5,35 +5,51 @@ import org.springframework.data.domain.Pageable;
 import vn.tqd.mobilemall.mallservice.production_service.dto.request.ProductCreateRequest;
 import vn.tqd.mobilemall.mallservice.production_service.dto.request.ProductUpdateRequest;
 import vn.tqd.mobilemall.mallservice.production_service.dto.response.ProductDetailResponse;
+import vn.tqd.mobilemall.mallservice.production_service.dto.response.ProductSkuResponse;
 import vn.tqd.mobilemall.mallservice.production_service.dto.response.ProductSummaryResponse;
+
+import java.util.List;
 
 public interface ProductService {
 
-    /**
-     * Tạo mới sản phẩm kèm SKU và Ảnh
-     */
+    // --- WRITE OPERATIONS (Admin) ---
+
     String createProduct(ProductCreateRequest request);
 
-    /**
-     * Cập nhật thông tin sản phẩm và các phiên bản
-     */
     void updateProduct(String productId, ProductUpdateRequest request);
 
+    void deleteProduct(String productId);
+
+    // Xóa SKU lẻ (Lưu ý: Khi xóa SKU phải xóa Cache của Product cha chứa nó)
+    void deleteProductSku(String skuId);
+
+
+    // --- READ OPERATIONS (User & Admin) ---
+
     /**
-     * Lấy chi tiết sản phẩm theo Slug (cho trang Product Detail)
+     * Lấy chi tiết theo Slug (Dùng cho User xem Frontend - Cần Cache Redis)
      */
     ProductDetailResponse getProductBySlug(String slug);
 
     /**
-     * Tìm kiếm và lọc sản phẩm (cho trang Listing)
+     * Lấy chi tiết theo ID (Dùng cho Admin sửa, hoặc Service khác gọi - Cần Cache Redis)
+     * => BỔ SUNG CÁI NÀY
+     */
+    ProductDetailResponse getProductById(String id);
+
+    /**
+     * Tìm kiếm tổng hợp (Dùng chung cho cả Listing, Search, Filter)
+     * Trả về Summary để nhẹ gánh
      */
     Page<ProductSummaryResponse> searchProducts(String keyword, String categoryId, String brandId, Pageable pageable);
 
-    /**
-     * Xóa mềm sản phẩm
-     */
-    void deleteProduct(String productId);
-    void deleteProductSku(String skuId);
-    Page<ProductDetailResponse> getAllProducts(Pageable pageable);
-    Page<ProductSummaryResponse> getSummaryProduct(Pageable pageable);
+    // Bỏ hàm getAllProducts và getSummaryProduct vì searchProducts đã làm được việc đó rồi.
+
+    // Nếu cần lấy danh sách ID để check tồn kho nội bộ (Batch request)
+    List<ProductSummaryResponse> getProductsByIds(List<String> ids);
+    List<ProductSkuResponse> getBestSellers(int limit);
+//    ProductSummaryResponse getProductSummaryById(String id);
+ProductDetailResponse getProductBaseInfo(String slug);
+    void restoreSoldQuantitiesIfMissing();
+    void syncAllSoldQuantitiesToRedis();
 }

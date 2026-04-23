@@ -4,7 +4,8 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 @Data
-public class UpdateCartItemRequest {
+public class UpdateCartItemRequest implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     @Min(value = 1, message = "Số lượng phải lớn hơn 0")
     private Integer quantity;
 

@@ -1,6 +1,8 @@
 package vn.tqd.mobilemall.mallservice.order_service.service.impls;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,8 +19,11 @@ import vn.tqd.mobilemall.mallservice.order_service.mapper.CartMapper;
 import vn.tqd.mobilemall.mallservice.order_service.repository.CartItemRepository;
 import vn.tqd.mobilemall.mallservice.order_service.repository.CartRepository;
 import vn.tqd.mobilemall.mallservice.order_service.service.CartService;
+import vn.tqd.mobilemall.mallservice.production_service.entity.Product;
 import vn.tqd.mobilemall.mallservice.production_service.entity.ProductSku;
 import vn.tqd.mobilemall.mallservice.production_service.repository.ProductSkuRepository;
+import vn.tqd.mobilemall.mallservice.promotion_service.entity.FlashSaleItem;
+import vn.tqd.mobilemall.mallservice.promotion_service.service.FlashSaleService;
 import vn.tqd.mobilemall.mallservice.utils.SecurityUtils;
 import vn.tqd.mobilemall.mallservice.utils.UserCurrent;
 
@@ -36,7 +41,9 @@ class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductSkuRepository productSkuRepository; // Gọi sang module Production
     private final CartMapper cartMapper;
-
+    @Lazy
+    @Autowired
+    private  FlashSaleService flashSaleService;
        @Override
     public void addToCart(AddToCartRequest request, UserCurrent userCurrent) {
             // 1. Tìm hoặc tạo giỏ hàng mới
@@ -76,13 +83,11 @@ class CartServiceImpl implements CartService {
     public CartResponse getMyCart(UserCurrent userCurrent) {
 
         Cart cart = cartRepository.findByUserId(userCurrent.getUserID())
-                .orElse(Cart.builder().userId(userCurrent.getUserID()).build()); // Trả về giỏ rỗng nếu chưa có
+                .orElse(Cart.builder().userId(userCurrent.getUserID()).build());
 
-        // Map Entity sang DTO sơ bộ
+        // Map Entity sang DTO sơ bộ (lúc này DTO chưa có tên, giá, ảnh...)
         CartResponse response = cartMapper.toCartResponse(cart);
 
-        // --- LOGIC QUAN TRỌNG: ENRICH DỮ LIỆU ---
-        // Giỏ hàng DB chỉ có ID, giờ phải lấy Tên, Ảnh, Giá từ bảng ProductSku
         BigDecimal grandTotal = BigDecimal.ZERO;
         int totalQty = 0;
 
@@ -90,26 +95,56 @@ class CartServiceImpl implements CartService {
 
         if (response.getItems() != null) {
             for (CartItemResponse itemDTO : response.getItems()) {
-                // Tìm thông tin SKU
+                // 1. Tìm thông tin SKU gốc từ DB
                 Optional<ProductSku> skuOpt = productSkuRepository.findById(itemDTO.getSkuId());
 
                 if (skuOpt.isPresent()) {
                     ProductSku sku = skuOpt.get();
-                    // Điền thông tin vào DTO
-                    itemDTO.setProductName(sku.getProduct().getName()); // Lấy tên cha
-                    itemDTO.setThumbnailUrl(sku.getImageUrl());
-                    itemDTO.setPrice(sku.getPrice()); // Lấy giá hiện tại
-                    itemDTO.setSkuDescription(sku.getSkuCode()); // Hoặc convert Map specs ra chuỗi
+                    Product product = sku.getProduct();
 
-                    // Tính thành tiền
-                    BigDecimal subTotal = sku.getPrice().multiply(BigDecimal.valueOf(itemDTO.getQuantity()));
+                    // 2. Điền thông tin cơ bản (Tĩnh)
+                    itemDTO.setProductName(product.getName());
+                    itemDTO.setThumbnailUrl(sku.getImageUrl());
+                    itemDTO.setSlug(product.getSlug());
+                    itemDTO.setSkuDescription(sku.getSkuCode()); // Hoặc convert Map specs
+
+                    // Set tồn kho thực tế để Frontend biết đường disable nút tăng số lượng
+                    itemDTO.setStockQuantity(sku.getStockQuantity());
+
+                    // Set giá gốc (Luôn là giá niêm yết của SKU)
+                    itemDTO.setOriginalPrice(sku.getPrice());
+
+                    // 3. --- LOGIC FLASH SALE (ĐỘNG) ---
+                    BigDecimal finalPrice = sku.getPrice(); // Mặc định là giá gốc
+
+                    // Gọi service kiểm tra xem SKU này có đang Flash Sale không
+                    FlashSaleItem fsItem = flashSaleService.getActiveFlashSaleItem(sku.getId());
+
+                    if (fsItem != null) {
+                        // A. Có Flash Sale -> Ghi đè giá & Đánh dấu
+                        itemDTO.setFlashSale(true);
+                        itemDTO.setFlashSaleId(fsItem.getFlashSale().getId());
+
+                        finalPrice = fsItem.getSalePrice(); // Lấy giá Sale
+                    } else {
+                        // B. Không có -> Giữ nguyên
+                        itemDTO.setFlashSale(false);
+                        itemDTO.setFlashSaleId(null);
+                    }
+
+                    // 4. Set giá bán cuối cùng (Giá hiển thị màu đỏ)
+                    itemDTO.setPrice(finalPrice);
+
+                    // 5. Tính thành tiền (Dựa trên giá FINAL)
+                    BigDecimal subTotal = finalPrice.multiply(BigDecimal.valueOf(itemDTO.getQuantity()));
                     itemDTO.setSubTotal(subTotal);
 
-                    // Nếu item được tick chọn -> Cộng vào tổng giỏ hàng
+                    // 6. Cộng dồn tổng giỏ hàng (Chỉ tính item được tick chọn)
                     if (Boolean.TRUE.equals(itemDTO.getIsSelected())) {
                         grandTotal = grandTotal.add(subTotal);
                         totalQty += itemDTO.getQuantity();
                     }
+
                     enrichedItems.add(itemDTO);
                 }
             }
@@ -120,7 +155,7 @@ class CartServiceImpl implements CartService {
         response.setTotalQuantity(totalQty);
 
         return response;
-    }
+    };
 
     @Override
     public void updateCartItem(Long itemId, UpdateCartItemRequest request) {

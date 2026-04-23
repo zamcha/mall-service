@@ -6,6 +6,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vn.tqd.mobilemall.mallservice.promotion_service.entity.FlashSaleItem;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -17,4 +19,7 @@ public interface FlashSaleItemRepository extends JpaRepository<FlashSaleItem,Str
             "AND i.flashSale.startDate <= CURRENT_TIMESTAMP " +
             "AND i.flashSale.endDate >= CURRENT_TIMESTAMP")
     Optional<FlashSaleItem> findActiveItemBySkuId(@Param("skuId") String skuId);
+    @Query("SELECT i FROM FlashSaleItem i " +
+            "WHERE i.flashSale.isActive = true AND i.flashSale.endDate > :now")
+    List<FlashSaleItem> findAllActiveFlashSaleItems(LocalDateTime now);
 }

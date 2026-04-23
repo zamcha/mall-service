@@ -18,7 +18,8 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class FlashSaleItem {
+public class FlashSaleItem implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.UUID) // Tự sinh UUID
     private String id; // Đổi Long -> String

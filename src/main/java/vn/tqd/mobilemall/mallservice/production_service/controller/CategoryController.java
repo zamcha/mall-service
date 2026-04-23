@@ -33,7 +33,7 @@ public class CategoryController {
 
     // Update (Mới)
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    @PatchMapping("/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> updateCategory(
             @PathVariable String id,
             @Valid @RequestBody CategoryRequest request) {

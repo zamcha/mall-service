@@ -6,7 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class AddToCartRequest {
+public class AddToCartRequest implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     @NotBlank(message = "SKU ID không được để trống")
     private String skuId;
 

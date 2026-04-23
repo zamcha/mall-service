@@ -12,6 +12,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class NotificationRequest implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String userId;      // ID người nhận
     private String email;       // Email người nhận
     private String title;       // Tiêu đề

@@ -9,6 +9,7 @@ import vn.tqd.mobilemall.mallservice.utils.BaseEntity;
 import vn.tqd.mobilemall.mallservice.utils.JsonMapConverter;
 
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +22,8 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class Order extends BaseEntity {
-
+public class Order extends BaseEntity implements Serializable {
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "order_id")

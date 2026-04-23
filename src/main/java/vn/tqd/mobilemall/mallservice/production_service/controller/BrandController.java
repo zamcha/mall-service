@@ -32,7 +32,7 @@ public class BrandController {
 
     // 2. Cập nhật
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    @PatchMapping ("/{id}")
+    @PutMapping ("/{id}")
     public ResponseEntity<ApiResponse<Void>> updateBrand(
             @PathVariable String id,
             @Valid @RequestBody BrandRequest request) {

@@ -6,6 +6,7 @@ import lombok.experimental.SuperBuilder;
 import vn.tqd.mobilemall.mallservice.utils.BaseEntity;
 
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,8 +17,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class Cart extends BaseEntity {
-
+public class Cart extends BaseEntity implements Serializable {
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "cart_id")

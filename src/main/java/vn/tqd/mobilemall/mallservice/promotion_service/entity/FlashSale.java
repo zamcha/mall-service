@@ -17,7 +17,8 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class FlashSale {
+public class FlashSale implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.UUID) // Tự sinh UUID
     private String id; // Đổi Long -> String

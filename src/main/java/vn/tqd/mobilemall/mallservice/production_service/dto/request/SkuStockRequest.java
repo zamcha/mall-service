@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class SkuStockRequest {
-    @NotNull
-    @Min(0)
+    @NotNull(message = "Số lượng không được để trống")
+    @Min(value = 0, message = "Tồn kho không được âm")
     private Integer stockQuantity;
 }

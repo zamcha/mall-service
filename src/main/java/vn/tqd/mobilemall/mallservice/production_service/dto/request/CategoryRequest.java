@@ -4,7 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
-public class CategoryRequest {
+public class CategoryRequest implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
     @NotBlank(message = "Tên danh mục không được để trống")
     private String name;
 

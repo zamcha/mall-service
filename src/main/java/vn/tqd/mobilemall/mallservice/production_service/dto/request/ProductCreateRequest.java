@@ -9,7 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 @Data
-public class ProductCreateRequest {
+public class ProductCreateRequest implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
 
     @NotBlank(message = "Tên sản phẩm không được để trống")
     private String name;

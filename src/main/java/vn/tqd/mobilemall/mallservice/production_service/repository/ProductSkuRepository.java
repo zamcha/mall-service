@@ -22,10 +22,13 @@ public interface ProductSkuRepository extends JpaRepository<ProductSku, String> 
     // Check trùng mã SKU
     boolean existsBySkuCode(String skuCode);
 
-    // API trừ kho (Dùng khi xử lý RabbitMQ Consumer đồng bộ xuống DB)
-    // Trả về số dòng update được (1 là thành công, 0 là thất bại do hết hàng hoặc sai version)
+    // Custom query update nguyên tử (Atomic Update)
+    // Trả về số dòng update thành công (1 là thành công, 0 là thất bại do hết hàng)
     @Modifying
-    @Query("UPDATE ProductSku s SET s.stockQuantity = s.stockQuantity - :quantity, s.version = s.version + 1 " +
+    @Query("UPDATE ProductSku s SET s.stockQuantity = s.stockQuantity - :quantity " +
             "WHERE s.id = :skuId AND s.stockQuantity >= :quantity")
     int decreaseStock(@Param("skuId") String skuId, @Param("quantity") int quantity);
+    // Query nhẹ để lấy tồn kho hiện tại
+    @Query("SELECT s.stockQuantity FROM ProductSku s WHERE s.id = :skuId")
+    Integer getStockQuantity(@Param("skuId") String skuId);
 }

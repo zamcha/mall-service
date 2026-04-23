@@ -66,4 +66,9 @@ public interface ProductRepository extends JpaRepository<Product, String> {
 
     // Dùng cho BrandServiceImpl.deleteBrand
     boolean existsByBrandId(String brandId);
+//    @Query(value = "SELECT p.* FROM products p " +
+//            "JOIN product_skus ps ON p.product_id = ps.product_id " +
+//            "WHERE ps.sku_id = :skuId", nativeQuery = true)
+//    Optional<Product> findProductBySkuId(@Param("skuId") String skuId);
+
 }

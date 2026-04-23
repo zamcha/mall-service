@@ -1,18 +1,25 @@
 package vn.tqd.mobilemall.mallservice.payment_service.config;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-
+@Component
 public class VnPayConfig {
     // 1. Cấu hình Sandbox (Dùng chung cho Dev)
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    public static String vnp_ReturnUrl = "http://localhost:8888/mall-service/api/v1/payment/vnpay-return"; // URL nhận kết quả
-    public static String vnp_TmnCode = "15ZR8VQR"; // Mã website test
-    public static String vnp_HashSecret = "I898FG343G59LU8HZ8KCZHXXH9VIW5ID"; // Secret Key test
+    public static String vnp_ReturnUrl; //= "http://localhost:8888/mall-service/api/v1/payment/vnpay-return"; // URL nhận kết quả
+    public static String vnp_TmnCode = "5UFB14VQ"; // Mã website test
+    public static String vnp_HashSecret = "9Y8OHNV7J0NSTVHMHQ4AW5HRDQ5O6MW9"; // Secret Key test
     public static String vnp_ApiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
+    @Value("${vnp.return-url}")
+    public void setVnp_ReturnUrl(String returnUrl) {
+        VnPayConfig.vnp_ReturnUrl = returnUrl;
+    }
 
     // Hàm mã hóa dữ liệu (Checksum)
     public static String hmacSHA512(final String key, final String data) {

@@ -4,7 +4,10 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import vn.tqd.mobilemall.mallservice.promotion_service.entity.enums.DiscountType;
 
 
@@ -12,7 +15,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-public class CreateVoucherRequest {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CreateVoucherRequest implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
     @NotBlank(message = "Mã voucher không được để trống")
     private String code;
 

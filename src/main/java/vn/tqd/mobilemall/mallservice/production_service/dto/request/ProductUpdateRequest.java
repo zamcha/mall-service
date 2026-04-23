@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 @Data
-public class ProductUpdateRequest {
+public class ProductUpdateRequest implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
 
     // Không cần validation @NotBlank quá gắt gao nếu bạn cho phép update từng phần (PATCH).
     // Nhưng nếu là form Admin "Lưu thay đổi" (PUT), nên validate đầy đủ.

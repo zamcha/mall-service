@@ -27,6 +27,12 @@ public class RabbitMQConfig {
     private String ORDER_STATUS_UPDATE_QUEUE;
     @Value("${queue.mall-shipments.routing-key[1]}")
     private String ORDER_STATUS_UPDATE_ROUTING_KEY;
+    @Value("${queue.mall-update-stock-productSku.queue}")
+    private String stockQueueName;
+    @Value("${queue.mall-update-stock-productSku.exchange}")
+    private String stockExchangeName;
+    @Value("${queue.mall-update-stock-productSku.routing-key}")
+    private String stockRoutingKey;
 
 
     // 1. Tạo Queue (Nếu chưa có)
@@ -82,4 +88,22 @@ public class RabbitMQConfig {
         template.setMessageConverter(jsonMessageConverter());
         return template;
     }
+    // 1. Tạo Queue (Nếu chưa có)
+    @Bean
+    public Queue updateStockProductSkuQueue() {
+        return new Queue(stockQueueName, true); // true = bền vững
+    }
+
+    // 2. Tạo Exchange
+    @Bean
+    public TopicExchange updateStockProductSkuExchange() {
+        return new TopicExchange(stockExchangeName);
+    }
+
+    // 3. Binding (Gắn Queue vào Exchange)
+    @Bean
+    public Binding bindingStock(Queue updateStockProductSkuQueue, TopicExchange updateStockProductSkuExchange) {
+        return BindingBuilder.bind(updateStockProductSkuQueue).to(updateStockProductSkuExchange).with(stockRoutingKey);
+    }
+
 }

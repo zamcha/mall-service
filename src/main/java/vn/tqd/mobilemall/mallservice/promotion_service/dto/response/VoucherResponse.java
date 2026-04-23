@@ -1,14 +1,21 @@
 package vn.tqd.mobilemall.mallservice.promotion_service.dto.response;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import vn.tqd.mobilemall.mallservice.promotion_service.entity.enums.DiscountType;
+
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
 @Builder
-public class VoucherResponse {
+@NoArgsConstructor
+@AllArgsConstructor
+public class VoucherResponse implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String id;
     private String code;
     private DiscountType discountType;

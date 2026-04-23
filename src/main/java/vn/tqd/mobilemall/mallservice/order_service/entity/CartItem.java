@@ -3,7 +3,9 @@ package vn.tqd.mobilemall.mallservice.order_service.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import vn.tqd.mobilemall.mallservice.utils.BaseEntity;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
@@ -13,7 +15,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class CartItem {
+public class CartItem implements Serializable {
+    private static final long serialVersionUID = 1L;
     // Lưu ý: CartItem không cần extends BaseEntity vì bảng này dùng item_id tự tăng và có added_at riêng
 
     @Id
@@ -40,6 +43,6 @@ public class CartItem {
     @PrePersist
     public void prePersist() {
         if (this.addedAt == null) this.addedAt = LocalDateTime.now();
-        if (this.isSelected == null) this.isSelected = true; // Mặc định là chọn
+        if (this.isSelected == null) this.isSelected = false; // Mặc định là chọn
     }
 }

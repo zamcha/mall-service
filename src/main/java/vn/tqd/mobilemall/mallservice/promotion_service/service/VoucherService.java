@@ -22,4 +22,9 @@ public interface VoucherService {
     List<VoucherResponse> getAllVouchers();
 
     void deleteVoucherById(@NotBlank String id);
+    VoucherResponse getVoucherByCode(String code);
+    Integer getRemainingQuantity(String code);
+    void syncVoucherUsageFromRedisToDb();
+    void restoreMissingCache();
+    void adminReloadVoucherCache();
 }

@@ -28,4 +28,14 @@ public interface FlashSaleService {
     FlashSaleItem getActiveFlashSaleItem(String skuId);
     void increaseSoldQuantity(String itemId, int quantity);
     void restoreSoldQuantity(String flashSaleItemId, int quantity);
+    Integer getRealTimeStock(String itemId);
+    List<FlashSaleResponse> getUpcomingFlashSales();
+    void syncStockFromRedisToDb();
+    // Nạp lại toàn bộ cache từ DB (Force Update - Dùng cho Admin)
+    void reloadFlashSaleCache();
+
+    // Khôi phục cache bị thiếu (Safe Update - Dùng cho Job/Startup)
+    void restoreMissingCache();
+    void recalculateStock(String flashSaleItemId);
+    void adminReloadFlashSaleCache();
 }

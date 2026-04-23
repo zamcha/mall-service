@@ -3,7 +3,9 @@ package vn.tqd.mobilemall.mallservice.payment_service.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import vn.tqd.mobilemall.mallservice.order_service.entity.enums.PaymentMethod;
+import vn.tqd.mobilemall.mallservice.utils.BaseEntity;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -14,8 +16,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PaymentTransaction {
-
+public class PaymentTransaction implements Serializable {
+    private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;

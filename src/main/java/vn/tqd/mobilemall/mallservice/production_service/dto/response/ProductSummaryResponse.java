@@ -11,7 +11,8 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductSummaryResponse {
+public class ProductSummaryResponse implements java.io.Serializable{
+    private static final long serialVersionUID = 1L;
     private String id;
     private String name;
     private String slug;

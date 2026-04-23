@@ -1,14 +1,18 @@
 package vn.tqd.mobilemall.mallservice.production_service.dto.response;
 
-import lombok.Builder;
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
 @Builder
-public class ProductDetailResponse {
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProductDetailResponse implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String id;
     private String name;
     private String slug;
@@ -17,18 +21,17 @@ public class ProductDetailResponse {
     private Boolean isSoldOut;
     private Boolean isActive;
 
-    // Thay vì chỉ trả về ID, ta trả về object nhỏ gọn để FE hiển thị tên luôn
     private BrandResponse brand;
 
     private String categoryName;
     private String categorySlug;
 
-    // Danh sách SKU để khách chọn màu/size
     private List<ProductSkuResponse> skus;
 
-    // Danh sách ảnh album
     private List<String> images;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime updateAt;
 }
